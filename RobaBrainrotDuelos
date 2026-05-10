@@ -1,0 +1,410 @@
+--====================================================
+-- 💀⚡ FENIX ULTRA PANEL
+-- FLY + INFINITY JUMP + AUTO HIT
+-- ULTRA PREMIUM
+--====================================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+--------------------------------------------------
+-- VARIABLES
+--------------------------------------------------
+
+local flyEnabled = false
+local jumpEnabled = false
+local autoHitEnabled = false
+
+--------------------------------------------------
+-- GUI
+--------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "FenixUltraPanel"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+--------------------------------------------------
+-- PANEL
+--------------------------------------------------
+
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0,300,0,260)
+frame.Position = UDim2.new(0.05,0,0.45,0)
+
+frame.BackgroundColor3 = Color3.fromRGB(15,15,20)
+frame.BorderSizePixel = 0
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,18)
+
+local stroke = Instance.new("UIStroke")
+stroke.Parent = frame
+stroke.Color = Color3.fromRGB(0,255,200)
+stroke.Thickness = 2
+
+--------------------------------------------------
+-- TITULO
+--------------------------------------------------
+
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1,0,0,45)
+
+title.BackgroundTransparency = 1
+title.Text = "⚡ FENIX ULTRA PANEL"
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(0,255,200)
+
+--------------------------------------------------
+-- BOTÓN MINIMIZAR
+--------------------------------------------------
+
+local minimize = Instance.new("TextButton")
+minimize.Parent = frame
+minimize.Size = UDim2.new(0,32,0,32)
+minimize.Position = UDim2.new(1,-38,0,6)
+
+minimize.Text = "—"
+minimize.TextScaled = true
+minimize.Font = Enum.Font.GothamBold
+
+minimize.BackgroundColor3 = Color3.fromRGB(255,80,80)
+minimize.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", minimize)
+
+--------------------------------------------------
+-- BOTÓN FLOTANTE
+--------------------------------------------------
+
+local miniButton = Instance.new("TextButton")
+miniButton.Parent = gui
+miniButton.Size = UDim2.new(0,65,0,65)
+miniButton.Position = frame.Position
+
+miniButton.Visible = false
+
+miniButton.Text = "⚡"
+miniButton.TextScaled = true
+miniButton.Font = Enum.Font.GothamBold
+
+miniButton.BackgroundColor3 = Color3.fromRGB(0,170,255)
+miniButton.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", miniButton).CornerRadius = UDim.new(1,0)
+
+--------------------------------------------------
+-- FUNCIÓN CREAR BOTONES
+--------------------------------------------------
+
+local function createButton(text, posY)
+
+	local btn = Instance.new("TextButton")
+
+	btn.Parent = frame
+	btn.Size = UDim2.new(0.85,0,0,50)
+	btn.Position = UDim2.new(0.075,0,posY,0)
+
+	btn.Text = text
+	btn.TextScaled = true
+	btn.Font = Enum.Font.GothamBold
+
+	btn.BackgroundColor3 = Color3.fromRGB(30,30,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+
+	Instance.new("UICorner", btn)
+
+	return btn
+end
+
+--------------------------------------------------
+-- BOTONES
+--------------------------------------------------
+
+local flyBtn = createButton("🕊️ FLY OFF",0.23)
+local jumpBtn = createButton("🌟 JUMP OFF",0.48)
+local hitBtn = createButton("🏏 AUTO HIT OFF",0.73)
+
+--------------------------------------------------
+-- ANIMACIONES PANEL
+--------------------------------------------------
+
+local function closePanel()
+
+	TweenService:Create(frame,TweenInfo.new(0.2),{
+		Size = UDim2.new(0,0,0,0)
+	}):Play()
+
+	task.wait(0.2)
+
+	frame.Visible = false
+	miniButton.Visible = true
+	miniButton.Position = frame.Position
+end
+
+local function openPanel()
+
+	frame.Visible = true
+	frame.Size = UDim2.new(0,0,0,0)
+
+	TweenService:Create(frame,TweenInfo.new(0.25),{
+		Size = UDim2.new(0,300,0,260)
+	}):Play()
+
+	miniButton.Visible = false
+end
+
+minimize.MouseButton1Click:Connect(closePanel)
+
+miniButton.MouseButton1Click:Connect(function()
+	frame.Position = miniButton.Position
+	openPanel()
+end)
+
+--------------------------------------------------
+-- DRAG
+--------------------------------------------------
+
+local function drag(obj)
+
+	local dragging = false
+	local dragStart
+	local startPos
+
+	obj.InputBegan:Connect(function(input)
+
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+
+			dragging = true
+			dragStart = input.Position
+			startPos = obj.Position
+		end
+	end)
+
+	UIS.InputChanged:Connect(function(input)
+
+		if dragging and (
+			input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch
+		) then
+
+			local delta = input.Position - dragStart
+
+			obj.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+
+	obj.InputEnded:Connect(function(input)
+
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+
+			dragging = false
+		end
+	end)
+end
+
+drag(frame)
+drag(miniButton)
+
+--------------------------------------------------
+-- 🌟 INFINITY JUMP
+--------------------------------------------------
+
+UIS.JumpRequest:Connect(function()
+
+	if not jumpEnabled then return end
+
+	local char = player.Character
+	if not char then return end
+
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	hrp.Velocity = Vector3.new(
+		hrp.Velocity.X,
+		38,
+		hrp.Velocity.Z
+	)
+end)
+
+jumpBtn.MouseButton1Click:Connect(function()
+
+	jumpEnabled = not jumpEnabled
+
+	if jumpEnabled then
+		jumpBtn.Text = "🌟 JUMP ON"
+		jumpBtn.BackgroundColor3 = Color3.fromRGB(0,200,120)
+	else
+		jumpBtn.Text = "🌟 JUMP OFF"
+		jumpBtn.BackgroundColor3 = Color3.fromRGB(30,30,40)
+	end
+end)
+
+--------------------------------------------------
+-- 🏏 AUTO HIT
+--------------------------------------------------
+
+local function getTool()
+
+	local char = player.Character or player.CharacterAdded:Wait()
+
+	for _, tool in ipairs(char:GetChildren()) do
+		if tool:IsA("Tool") then
+			return tool
+		end
+	end
+
+	return nil
+end
+
+hitBtn.MouseButton1Click:Connect(function()
+
+	autoHitEnabled = not autoHitEnabled
+
+	if autoHitEnabled then
+		hitBtn.Text = "🏏 AUTO HIT ON"
+		hitBtn.BackgroundColor3 = Color3.fromRGB(255,170,0)
+	else
+		hitBtn.Text = "🏏 AUTO HIT OFF"
+		hitBtn.BackgroundColor3 = Color3.fromRGB(30,30,40)
+	end
+end)
+
+task.spawn(function()
+
+	while true do
+
+		if autoHitEnabled then
+
+			local tool = getTool()
+
+			if tool then
+				tool:Activate()
+			end
+		end
+
+		task.wait(0.15)
+	end
+end)
+
+--------------------------------------------------
+-- 🕊️ FLY SYSTEM
+--------------------------------------------------
+
+local flyConn
+
+local speed = 35
+local smooth = 0.2
+
+local control = {
+	F = 0,
+	B = 0,
+	L = 0,
+	R = 0,
+	U = 0,
+	D = 0
+}
+
+UIS.InputBegan:Connect(function(i)
+
+	if i.KeyCode == Enum.KeyCode.W then control.F = 1 end
+	if i.KeyCode == Enum.KeyCode.S then control.B = -1 end
+	if i.KeyCode == Enum.KeyCode.A then control.L = -1 end
+	if i.KeyCode == Enum.KeyCode.D then control.R = 1 end
+	if i.KeyCode == Enum.KeyCode.Space then control.U = 1 end
+	if i.KeyCode == Enum.KeyCode.LeftShift then control.D = -1 end
+end)
+
+UIS.InputEnded:Connect(function(i)
+
+	if i.KeyCode == Enum.KeyCode.W then control.F = 0 end
+	if i.KeyCode == Enum.KeyCode.S then control.B = 0 end
+	if i.KeyCode == Enum.KeyCode.A then control.L = 0 end
+	if i.KeyCode == Enum.KeyCode.D then control.R = 0 end
+	if i.KeyCode == Enum.KeyCode.Space then control.U = 0 end
+	if i.KeyCode == Enum.KeyCode.LeftShift then control.D = 0 end
+end)
+
+local function startFly()
+
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:WaitForChild("HumanoidRootPart")
+
+	flyConn = RunService.Heartbeat:Connect(function()
+
+		local cam = workspace.CurrentCamera
+
+		local forward = cam.CFrame.LookVector
+		local right = cam.CFrame.RightVector
+
+		local move =
+			(forward * (control.F + control.B)) +
+			(right * (control.R + control.L)) +
+			Vector3.new(0, control.U + control.D, 0)
+
+		if move.Magnitude > 0 then
+
+			move = move.Unit
+
+			hrp.Velocity = hrp.Velocity:Lerp(
+				move * speed,
+				smooth
+			)
+
+		else
+
+			hrp.Velocity = hrp.Velocity:Lerp(
+				Vector3.new(0,0,0),
+				0.1
+			)
+		end
+	end)
+end
+
+local function stopFly()
+
+	if flyConn then
+		flyConn:Disconnect()
+	end
+
+	local char = player.Character
+
+	if char and char:FindFirstChild("HumanoidRootPart") then
+		char.HumanoidRootPart.Velocity = Vector3.new(0,0,0)
+	end
+end
+
+flyBtn.MouseButton1Click:Connect(function()
+
+	flyEnabled = not flyEnabled
+
+	if flyEnabled then
+
+		startFly()
+
+		flyBtn.Text = "🕊️ FLY ON"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+
+	else
+
+		stopFly()
+
+		flyBtn.Text = "🕊️ FLY OFF"
+		flyBtn.BackgroundColor3 = Color3.fromRGB(30,30,40)
+	end
+end)
+
+print("💀⚡ FENIX ULTRA PANEL ACTIVADO")
